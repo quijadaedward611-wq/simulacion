@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laboratorio Virtual: Balanza de Mohr-Westphal</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --primary: #1e3a8a;
+      --accent: #0284c7;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --success: #16a34a;
+      --warning: #d97706;
+    }
+
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      padding: 20px;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+    }
+
+    .container {
+      max-width: 980px;
+      width: 100%;
+      background: var(--card);
+      border-radius: 14px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+      padding: 24px;
+      border: 1px solid var(--border);
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid var(--bg);
+      padding-bottom: 16px;
+      margin-bottom: 20px;
+      gap: 12px;
+    }
+
+    h1 { margin: 0; font-size: 1.45rem; color: var(--primary); }
+    .subtitle { margin: 4px 0 0; font-size: 0.9rem; color: var(--muted); }
+
+    .controls-top {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 720px) {
+      .controls-top { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .panel-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button {
+      padding: 9px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    button:hover { background: #e2e8f0; }
+    button.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    button.stage-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    button.reset-btn {
+      background: #fee2e2;
+      color: #991b1b;
+      border-color: #fecaca;
+    }
+    button.reset-btn:hover { background: #fecaca; }
+
+    .sample-info {
+      margin-top: 12px;
+      padding: 10px 12px;
+      background: #eff6ff;
+      border-left: 4px solid var(--accent);
+      border-radius: 6px;
+      font-size: 0.95rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .canvas-wrapper {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    svg {
+      width: 100%;
+      max-width: 880px;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .riders-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 760px) {
+      .riders-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .rider-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .rider-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .rider-badge {
+      font-weight: 700;
+      font-size: 0.9rem;
+      padding: 3px 8px;
+      border-radius: 6px;
+      color: #fff;
+    }
+
+    .r1 { background: #dc2626; }
+    .r2 { background: #2563eb; }
+    .r3 { background: #16a34a; }
+    .r4 { background: #9333ea; }
+
+    input[type="range"] {
+      width: 100%;
+      cursor: pointer;
+    }
+
+    .pos-readout {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 4px;
+      font-weight: 600;
+    }
+
+    .formula-box {
+      margin-top: 18px;
+      padding: 12px 16px;
+      background: #f8fafc;
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Simulación: Balanza de Mohr-Westphal</h1>
+        <p class="subtitle">Determinación experimental del empuje hidrostático y volumen de sólidos</p>
+      </div>
+      <button class="reset-btn" id="newMassBtn">↻ Nueva masa aleatoria</button>
+    </header>
+
+    <div class="controls-top">
+      <div class="panel">
+        <span class="panel-title">1. Selecciona la muestra metálica</span>
+        <div class="btn-group" id="materialButtons">
+          <button data-mat="aluminio" class="active">Aluminio</button>
+          <button data-mat="hierro">Hierro</button>
+          <button data-mat="bronce">Bronce</button>
+          <button data-mat="plomo">Plomo</button>
+        </div>
+        <div class="sample-info">
+          <span><strong>Muestra actual:</strong> <span id="matName">Aluminio</span></span>
+          <span><strong>Masa en el aire (m):</strong> <span id="sampleMass" style="font-size:1.1rem; color:#1e3a8a; font-weight:700;">15.00 g</span></span>
+        </div>
+      </div>
+
+      <div class="panel">
+        <span class="panel-title">2. Etapa del experimento</span>
+        <div class="btn-group">
+          <button id="stage1Btn" class="stage-btn active">Etapa 1: En el aire (Calibrada)</button>
+          <button id="stage2Btn" class="stage-btn">Etapa 2: Sumergida en agua</button>
+        </div>
+        <p id="stageHint" style="font-size:0.85rem; color:var(--muted); margin:10px 0 0;">
+          En la Etapa 1 el bloque está en el aire y la balanza se encuentra calibrada en equilibrio. Pasa a la Etapa 2 para sumergirlo.
+        </p>
+      </div>
+    </div>
+
+    <div class="canvas-wrapper">
+      <svg viewBox="0 0 880 390" id="balanceSvg">
+        <!-- Base y columna -->
+        <rect x="360" y="345" width="160" height="18" rx="4" fill="#334155" />
+        <rect x="432" y="110" width="16" height="235" fill="#475569" />
+        <!-- Escala del fiel -->
+        <path d="M 410 155 Q 440 165 470 155" stroke="#94a3b8" stroke-width="3" fill="none" />
+        <line x1="440" y1="148" x2="440" y2="168" stroke="#dc2626" stroke-width="2.5" />
+        <text x="440" y="182" text-anchor="middle" font-size="11" fill="#64748b" font-weight="bold">0 (Equilibrio)</text>
+
+        <!-- Recipiente con agua (lado derecho) -->
+        <g id="beakerGroup">
+          <!-- Agua -->
+          <rect id="waterRect" x="670" y="235" width="120" height="110" fill="#bae6fd" opacity="0.85" />
+          <line id="waterSurface" x1="670" y1="235" x2="790" y2="235" stroke="#0284c7" stroke-width="2" />
+          <!-- Vaso de precipitados -->
+          <polyline points="670,205 670,345 790,345 790,205" fill="none" stroke="#334155" stroke-width="3" />
+          <text x="730" y="335" text-anchor="middle" font-size="12" fill="#0369a1" font-weight="600">Agua (ρ = 1 g/cm³)</text>
+        </g>
+
+        <!-- Brazo móvil de la balanza -->
+        <g id="beamGroup" transform="rotate(0, 440, 110)">
+          <!-- Barra principal -->
+          <rect x="130" y="105" width="600" height="10" rx="3" fill="#1e293b" />
+          <!-- Contrapeso izquierdo -->
+          <rect x="105" y="92" width="42" height="36" rx="6" fill="#64748b" stroke="#334155" stroke-width="2" />
+          <text x="126" y="114" text-anchor="middle" font-size="10" fill="#fff" font-weight="bold">TARA</text>
+
+          <!-- Fiel indicador -->
+          <polygon points="436,115 444,115 440,162" fill="#dc2626" />
+          <circle cx="440" cy="110" r="7" fill="#f8fafc" stroke="#1e293b" stroke-width="3" />
+
+          <!-- Muescas 1 a 10 en el brazo derecho (desde x=440 hasta x=730 -> paso de 29px) -->
+          <g id="notches"></g>
+
+          <!-- Jinetillos sobre el brazo -->
+          <g id="ridersVisual"></g>
+
+          <!-- Gancho extremo derecho (posición 10 = x:730) -->
+          <circle cx="730" cy="110" r="4" fill="#f59e0b" />
+        </g>
+
+        <!-- Hilo y bloque metálico (se actualiza verticalmente según inclinación y etapa) -->
+        <line id="threadLine" x1="730" y1="110" x2="730" y2="185" stroke="#475569" stroke-width="1.5" />
+        <g id="sampleBlockGroup" transform="translate(730, 185)">
+          <rect id="sampleRect" x="-18" y="0" width="36" height="36" rx="3" fill="#94a3b8" stroke="#1e293b" stroke-width="2" />
+          <text id="blockLabel" x="0" y="22" text-anchor="middle" font-size="11" fill="#fff" font-weight="bold">Al</text>
+        </g>
+      </svg>
+    </div>
+
+    <span class="panel-title">3. Posición de los jinetillos en el brazo (Divisiones 0 a 10)</span>
+    <div class="riders-grid">
+      <div class="rider-card">
+        <div class="rider-header">
+          <span class="rider-badge r1">Jinetillo 1</span>
+          <strong>Masa: 10 g</strong>
+        </div>
+        <input type="range" id="r1Slider" min="0" max="10" step="1" value="0" disabled />
+        <div class="pos-readout">
+          <span>Posición (p₁):</span>
+          <span id="r1Val">0 (Retirado)</span>
+        </div>
+      </div>
+
+      <div class="rider-card">
+        <div class="rider-header">
+          <span class="rider-badge r2">Jinetillo 2</span>
+          <strong>Masa: 1 g</strong>
+        </div>
+        <input type="range" id="r2Slider" min="0" max="10" step="1" value="0" disabled />
+        <div class="pos-readout">
+          <span>Posición (p₂):</span>
+          <span id="r2Val">0 (Retirado)</span>
+        </div>
+      </div>
+
